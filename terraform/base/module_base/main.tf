@@ -16,14 +16,14 @@ resource "azurerm_container_registry" "acr" {
 }
 resource "azurerm_virtual_network" "vnet_a" {
   name                = "vnet-${var.app_name}-${var.environment}-${var.location}"
-  resource_group_name = data.azurerm_resource_group.rg.name
+  resource_group_name = azurerm_resource_group.rg.name
   location            = var.location
   address_space       = [var.vnet_address_space]
 }
 
 resource "azurerm_subnet" "cae_subnet" {
   name                 = "cae-subnet"
-  resource_group_name  = data.azurerm_resource_group.rg.name
+  resource_group_name  = azurerm_resource_group.rg.name
   virtual_network_name = azurerm_virtual_network.vnet_a.name
   address_prefixes     = [var.cae_subnet_address_space]
   delegation {
@@ -41,7 +41,7 @@ resource "azurerm_subnet" "cae_subnet" {
 
 resource "azurerm_subnet" "default" {
   name                 = "default"
-  resource_group_name  = data.azurerm_resource_group.rg.name
+  resource_group_name  = azurerm_resource_group.rg.name
   virtual_network_name = azurerm_virtual_network.vnet_a.name
   address_prefixes     = [var.default_subnet_address_space]
 }

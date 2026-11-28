@@ -28,10 +28,6 @@ variable "vnet_address_space" {
   type      = string
   sensitive = false
 }
-variable "cae_subnet_address_space" {
-  type      = string
-  sensitive = false
-}
 variable "default_subnet_address_space" {
   type      = string
   sensitive = false

@@ -31,7 +31,6 @@ module "app" {
   for_each        = { for env in var.environments : env.environment => env }
   source          = "../module_app"
   SUBSCRIPTION_ID = var.SUBSCRIPTION_ID
-  resource_group  = module.infra[each.key].resource_group
   app_name        = var.app_name
   project_random  = "1122"
   location        = each.value.location

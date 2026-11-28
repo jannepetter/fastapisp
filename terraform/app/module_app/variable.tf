@@ -3,14 +3,6 @@ variable "SUBSCRIPTION_ID" {
   sensitive = true
 }
 
-variable "resource_group" {
-  type = object({
-    location = string
-    name     = string
-  })
-  sensitive = true
-}
-
 variable "app_name" {
   type      = string
   sensitive = false

@@ -24,20 +24,17 @@ docker-clean:
 fmt:
 	terraform -chdir=terraform fmt -recursive
 
-plan_base_terraform:
-	terraform -chdir=terraform/base/testing plan
+MOD=base
+ENVIRONMENT=testing
 
-apply_base_terraform:
-	terraform -chdir=terraform/base/testing apply
+init_terraform:
+	terraform -chdir=terraform/$(MOD)/$(ENVIRONMENT) init
 
-destroy_base_terraform:
-	terraform -chdir=terraform/base/testing destroy
+plan_terraform:
+	terraform -chdir=terraform/$(MOD)/$(ENVIRONMENT) plan
 
-plan_app_terraform:
-	terraform -chdir=terraform/app/testing plan
+apply_terraform:
+	terraform -chdir=terraform/$(MOD)/$(ENVIRONMENT) apply
 
-apply_app_terraform:
-	terraform -chdir=terraform/app/testing apply
-
-destroy_app_terraform:
-	terraform -chdir=terraform/app/testing destroy
+destroy_terraform:
+	terraform -chdir=terraform/$(MOD)/$(ENVIRONMENT) destroy

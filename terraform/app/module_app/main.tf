@@ -1,5 +1,5 @@
 data "azurerm_resource_group" "rg" {
-  name = "${var.app_name}-${var.environment}-${var.location}"
+  name = "rg-${var.app_name}-${var.environment}-${var.location}"
 }
 
 data "azurerm_container_registry" "acr" {
@@ -16,6 +16,11 @@ data "azurerm_subnet" "cae_subnet" {
   resource_group_name  = data.azurerm_resource_group.rg.name
 }
 
+data "azuread_application_published_app_ids" "well_known" {}
+
+data "azuread_service_principal" "msgraph" {
+  client_id = data.azuread_application_published_app_ids.well_known.result["MicrosoftGraph"]
+}
 
 resource "azurerm_container_app_environment" "cont_app_env" {
   name                     = "cae-${var.app_name}-${var.environment}-${var.location}"
@@ -92,14 +97,34 @@ output "container_app_url" {
 resource "azuread_application" "my_app" {
   display_name     = "app-${var.app_name}-${var.environment}-${var.location}"
   sign_in_audience = "AzureADMyOrg"
+
+  required_resource_access {
+    resource_app_id = data.azuread_service_principal.msgraph.client_id
+
+    resource_access {
+      id   = data.azuread_service_principal.msgraph.app_role_ids["Sites.Selected"]
+      type = "Role"
+    }
+  }
+
   web {
     redirect_uris = ["https://${azurerm_container_app.ca.ingress[0].fqdn}/.auth/login/aad/callback"]
 
     implicit_grant {
       access_token_issuance_enabled = false
-      id_token_issuance_enabled     = false
+      id_token_issuance_enabled     = true
     }
   }
+}
+
+resource "azuread_service_principal" "my_app" {
+  client_id = azuread_application.my_app.client_id
+}
+
+resource "azuread_app_role_assignment" "sites_selected" {
+  app_role_id         = data.azuread_service_principal.msgraph.app_role_ids["Sites.Selected"]
+  principal_object_id = azuread_service_principal.my_app.object_id
+  resource_object_id  = data.azuread_service_principal.msgraph.object_id
 }
 
 resource "azapi_resource_action" "my_app_auth" {
