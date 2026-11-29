@@ -127,6 +127,14 @@ resource "azuread_app_role_assignment" "sites_selected" {
   resource_object_id  = data.azuread_service_principal.msgraph.object_id
 }
 
+# resource "azuread_app_role_assignment" "managed_identity_sites_selected" {
+#   app_role_id = data.azuread_service_principal.msgraph.app_role_ids["Sites.Selected"]
+
+#   # Managed Identity's service principal object ID
+#   principal_object_id = azurerm_user_assigned_identity.containerapp.principal_id
+#   resource_object_id = data.azuread_service_principal.msgraph.object_id
+# }
+
 resource "azapi_resource_action" "my_app_auth" {
   type        = "Microsoft.App/containerApps/authConfigs@2024-03-01"
   resource_id = "${azurerm_container_app.ca.id}/authConfigs/current"
