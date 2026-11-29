@@ -8,6 +8,9 @@ down:
 shell:
 	docker compose exec -it server bash
 
+push_image:
+	bash my_shell.sh
+
 docker-clean:
 	@echo "Stopping and removing all Docker containers..."
 	docker container prune -f

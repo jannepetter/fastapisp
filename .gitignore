@@ -2,4 +2,3 @@
 *.terraform*
 *.tfstate*
 *__pycache__
-my_shell.sh

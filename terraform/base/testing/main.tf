@@ -1,10 +1,3 @@
-
-variable "app_name" {
-  description = "The name of the application"
-  type        = string
-  default     = "mytestprjsp"
-}
-
 variable "environments" {
   description = "List of environment configurations with all required values"
   type = list(object({
@@ -29,8 +22,8 @@ module "base" {
   source                       = "../module_base"
   SUBSCRIPTION_ID              = var.SUBSCRIPTION_ID
   location                     = each.value.location
-  app_name                     = var.app_name
-  project_random               = "1122"
+  app_name                     = var.APP_NAME
+  project_random               = var.RANDOM_STUFF
   vnet_address_space           = each.value.vnet_address_space
   cae_subnet_address_space     = each.value.cae_subnet_address_space
   default_subnet_address_space = each.value.default_subnet_address_space

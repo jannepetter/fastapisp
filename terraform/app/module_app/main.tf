@@ -98,14 +98,15 @@ resource "azuread_application" "my_app" {
   display_name     = "app-${var.app_name}-${var.environment}-${var.location}"
   sign_in_audience = "AzureADMyOrg"
 
-  required_resource_access {
-    resource_app_id = data.azuread_service_principal.msgraph.client_id
+# not needed if the identity is assigned the role instead of the app sp. The option 1 conf
+  # required_resource_access {
+  #   resource_app_id = data.azuread_service_principal.msgraph.client_id
 
-    resource_access {
-      id   = data.azuread_service_principal.msgraph.app_role_ids["Sites.Selected"]
-      type = "Role"
-    }
-  }
+  #   resource_access {
+  #     id   = data.azuread_service_principal.msgraph.app_role_ids["Sites.Selected"]
+  #     type = "Role"
+  #   }
+  # }
 
   web {
     redirect_uris = ["https://${azurerm_container_app.ca.ingress[0].fqdn}/.auth/login/aad/callback"]
@@ -119,14 +120,20 @@ resource "azuread_application" "my_app" {
 
 resource "azuread_service_principal" "my_app" {
   client_id = azuread_application.my_app.client_id
+  app_role_assignment_required = true
+  feature_tags {
+    enterprise = true
+  }
 }
 
-resource "azuread_app_role_assignment" "sites_selected" {
-  app_role_id         = data.azuread_service_principal.msgraph.app_role_ids["Sites.Selected"]
-  principal_object_id = azuread_service_principal.my_app.object_id
-  resource_object_id  = data.azuread_service_principal.msgraph.object_id
-}
+# Option1: The app sp assingment for site
+# resource "azuread_app_role_assignment" "sites_selected" {
+#   app_role_id         = data.azuread_service_principal.msgraph.app_role_ids["Sites.Selected"]
+#   principal_object_id = azuread_service_principal.my_app.object_id
+#   resource_object_id  = data.azuread_service_principal.msgraph.object_id
+# }
 
+# Option2: Entire site. Still better than accepting all sites.
 # resource "azuread_app_role_assignment" "managed_identity_sites_selected" {
 #   app_role_id = data.azuread_service_principal.msgraph.app_role_ids["Sites.Selected"]
 
@@ -134,6 +141,13 @@ resource "azuread_app_role_assignment" "sites_selected" {
 #   principal_object_id = azurerm_user_assigned_identity.containerapp.principal_id
 #   resource_object_id = data.azuread_service_principal.msgraph.object_id
 # }
+
+# Option3: Only selected files and folders
+resource "azuread_app_role_assignment" "managed_identity_files_selected" {
+  app_role_id         = data.azuread_service_principal.msgraph.app_role_ids["Files.SelectedOperations.Selected"]
+  principal_object_id = azurerm_user_assigned_identity.containerapp.principal_id
+  resource_object_id  = data.azuread_service_principal.msgraph.object_id
+}
 
 resource "azapi_resource_action" "my_app_auth" {
   type        = "Microsoft.App/containerApps/authConfigs@2024-03-01"

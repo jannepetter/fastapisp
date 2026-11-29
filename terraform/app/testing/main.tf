@@ -1,9 +1,3 @@
-variable "app_name" {
-  description = "The name of the application"
-  type        = string
-  default     = "mytestprjsp"
-}
-
 variable "environments" {
   description = "List of environment configurations with all required values"
   type = list(object({
@@ -31,8 +25,8 @@ module "app" {
   for_each        = { for env in var.environments : env.environment => env }
   source          = "../module_app"
   SUBSCRIPTION_ID = var.SUBSCRIPTION_ID
-  app_name        = var.app_name
-  project_random  = "1122"
+  app_name        = var.APP_NAME
+  project_random  = var.RANDOM_STUFF
   location        = each.value.location
   environment     = each.value.environment
   cpu             = each.value.cpu

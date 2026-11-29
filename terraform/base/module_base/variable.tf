@@ -5,7 +5,7 @@ variable "SUBSCRIPTION_ID" {
 
 variable "location" {
   type      = string
-  sensitive = true
+  sensitive = false
 }
 variable "project_random" {
   type      = string
